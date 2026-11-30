@@ -229,109 +229,152 @@ function buildVbs(payload) {
   }
   if (reversed) story.reverse();
 
-  const L = [];
-  if (useHeader) {
-    const dateStr = new Date().toISOString().slice(0, 10);
-    const t = dict[randomInt(radix)];
-    L.push(HEADER_TEMPLATES[randomInt(HEADER_TEMPLATES.length)](t, dateStr));
-  }
-  L.push("Option Explicit");
-  L.push("");
-
-  const fakeVars = Array.from({ length: randomInt(3, 8) }, () => randVar());
-  L.push(`Dim ${storyVar}, ${wordsVar}, decoded, ${fakeVars.join(", ")}`);
-  L.push("");
-
-  const fakeSubs = randomInt(0, 3);
-  for (let f = 0; f < fakeSubs; f++) {
-    const fname = randVar();
-    L.push(`' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
-    L.push(`Sub ${fname}(): End Sub`);
-    L.push("");
-  }
-
-  L.push(`${storyVar} = Array( _`);
-  story.forEach((w, idx) => {
-    L.push(`${ind}"${w}"${idx === story.length - 1 ? " _" : ", _"}`);
-    if (randomInt(10) === 0 && idx < story.length - 1) {
-      L.push(`${ind}' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]} & _`);
-    }
-  });
-  L.push(")");
-  L.push(`${wordsVar} = ${storyVar}`);
-  L.push("");
-
-  L.push(`Dim ${dictVar}`);
-  if (structure === "array") {
-    L.push(`${dictVar} = Array( _`);
-    dict.forEach((w, idx) => {
-      L.push(`${ind}"${w}"${idx === dict.length - 1 ? " _" : ", _"}`);
-    });
-    L.push(")");
-  } else {
-    L.push(`Set ${dictVar} = CreateObject("Scripting.Dictionary")`);
-    dict.forEach((w, idx) => {
-      L.push(`${dictVar}("${w}") = ${idx}`);
-    });
-  }
-  L.push("");
-
-  const maxDigit = digitsPerByte - 1;
-  L.push(`Function ${decodeFn}`);
-  L.push(`  Dim i, k, d, n, acc, out, rv, enc`);
-  if (reversed) {
-    L.push(`  ReDim rv(UBound(${wordsVar}))`);
-    L.push(`  For i = 0 To UBound(${wordsVar})`);
-    L.push(`    rv(UBound(${wordsVar}) - i) = ${wordsVar}(i)`);
-    if (randomInt(5) === 0) L.push(`    ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
-    L.push(`  Next`);
-    L.push(`  ${wordsVar} = rv`);
-  }
-  L.push(`  ReDim enc(UBound(${wordsVar}))`);
-  L.push(`  n = -1`);
-  L.push(`  For i = 0 To UBound(${wordsVar})`);
-  L.push(`    d = -1`);
-  if (structure === "array") {
-    L.push(`    For k = 0 To ${radix - 1}`);
-    if (randomInt(5) === 0) L.push(`      ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
-    L.push(`      If ${wordsVar}(i) = ${dictVar}(k) Then d = k`);
-    L.push(`    Next`);
-  } else {
-    L.push(`    If ${dictVar}.Exists(${wordsVar}(i)) Then d = ${dictVar}.Item(${wordsVar}(i))`);
-    if (randomInt(5) === 0) L.push(`    ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
-  }
-  L.push(`    If d >= 0 Then`);
-  L.push(`      n = n + 1`);
-  L.push(`      enc(n) = d`);
-  if (randomInt(5) === 0) L.push(`      ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
-  L.push(`    End If`);
-  L.push(`  Next`);
-  L.push(`  out = ""`);
-  L.push(`  i = 0`);
-  L.push(`  Do While i <= n - ${maxDigit}`);
-  L.push(`    acc = 0`);
-  L.push(`    For k = 0 To ${maxDigit}`);
-  if (randomInt(5) === 0) L.push(`      ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
-  L.push(`      acc = acc * ${radix} + enc(i + k)`);
-  L.push(`    Next`);
-  L.push(`    out = out & Chr((acc Xor ${xorKey}) And 255)`);
-  if (randomInt(5) === 0) L.push(`    ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
-  L.push(`    i = i + ${digitsPerByte}`);
-  L.push(`  Loop`);
-  L.push(`  ${decodeFn} = out`);
-  L.push(`End Function`);
-  L.push("");
-  if (junkLines > 0) {
-    for (let i = 0; i < junkLines; i++) {
-      L.push(`' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]} no. ${randomInt(1000)}`);
-    }
-    L.push("");
-  }
-  L.push(`decoded = ${decodeFn}`);
-  L.push(`${exec} decoded`);
-
-  return L.join(nl) + nl;
+  function maybeComment(L, indent = "") {
+  if (randomInt(4) === 0) L.push(`${indent}' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
 }
+
+const L = [];
+if (useHeader) {
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const t = dict[randomInt(radix)];
+  L.push(HEADER_TEMPLATES[randomInt(HEADER_TEMPLATES.length)](t, dateStr));
+  maybeComment(L);
+}
+L.push("Option Explicit");
+maybeComment(L);
+L.push("");
+
+const fakeVars = Array.from({ length: randomInt(3, 8) }, () => randVar());
+L.push(`Dim ${storyVar}, ${wordsVar}, decoded, ${fakeVars.join(", ")}`);
+maybeComment(L);
+L.push("");
+
+const fakeSubs = randomInt(0, 3);
+for (let f = 0; f < fakeSubs; f++) {
+  const fname = randVar();
+  maybeComment(L);
+  L.push(`Sub ${fname}(): End Sub`);
+  maybeComment(L);
+  L.push("");
+}
+
+maybeComment(L);
+L.push(`${storyVar} = Array( _`);
+story.forEach((w, idx) => {
+  L.push(`${ind}"${w}"${idx === story.length - 1 ? " _" : ", _"}`);
+  if (randomInt(8) === 0 && idx < story.length - 1) {
+    L.push(`${ind}' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]} & _`);
+  }
+});
+maybeComment(L, ind);
+L.push(")");
+maybeComment(L);
+L.push(`${wordsVar} = ${storyVar}`);
+maybeComment(L);
+L.push("");
+
+maybeComment(L);
+L.push(`Dim ${dictVar}`);
+maybeComment(L);
+if (structure === "array") {
+  L.push(`${dictVar} = Array( _`);
+  dict.forEach((w, idx) => {
+    L.push(`${ind}"${w}"${idx === dict.length - 1 ? " _" : ", _"}`);
+  });
+  maybeComment(L, ind);
+  L.push(")");
+} else {
+  L.push(`Set ${dictVar} = CreateObject("Scripting.Dictionary")`);
+  dict.forEach((w, idx) => {
+    L.push(`${dictVar}("${w}") = ${idx}`);
+  });
+}
+maybeComment(L);
+L.push("");
+
+const maxDigit = digitsPerByte - 1;
+maybeComment(L);
+L.push(`Function ${decodeFn}`);
+maybeComment(L, "  ");
+L.push(`  Dim i, k, d, n, acc, out, rv, enc`);
+maybeComment(L, "  ");
+if (reversed) {
+  L.push(`  ReDim rv(UBound(${wordsVar}))`);
+  maybeComment(L, "  ");
+  L.push(`  For i = 0 To UBound(${wordsVar})`);
+  maybeComment(L, "    ");
+  L.push(`    rv(UBound(${wordsVar}) - i) = ${wordsVar}(i)`);
+  maybeComment(L, "    ");
+  L.push(`  Next`);
+  maybeComment(L, "  ");
+  L.push(`  ${wordsVar} = rv`);
+  maybeComment(L, "  ");
+}
+L.push(`  ReDim enc(UBound(${wordsVar}))`);
+maybeComment(L, "  ");
+L.push(`  n = -1`);
+maybeComment(L, "  ");
+L.push(`  For i = 0 To UBound(${wordsVar})`);
+maybeComment(L, "    ");
+L.push(`    d = -1`);
+maybeComment(L, "    ");
+if (structure === "array") {
+  L.push(`    For k = 0 To ${radix - 1}`);
+  maybeComment(L, "      ");
+  L.push(`      If ${wordsVar}(i) = ${dictVar}(k) Then d = k`);
+  maybeComment(L, "      ");
+  L.push(`    Next`);
+} else {
+  L.push(`    If ${dictVar}.Exists(${wordsVar}(i)) Then d = ${dictVar}.Item(${wordsVar}(i))`);
+}
+maybeComment(L, "    ");
+L.push(`    If d >= 0 Then`);
+maybeComment(L, "      ");
+L.push(`      n = n + 1`);
+maybeComment(L, "      ");
+L.push(`      enc(n) = d`);
+maybeComment(L, "      ");
+L.push(`    End If`);
+maybeComment(L, "    ");
+L.push(`  Next`);
+maybeComment(L, "  ");
+L.push(`  out = ""`);
+maybeComment(L, "  ");
+L.push(`  i = 0`);
+maybeComment(L, "  ");
+L.push(`  Do While i <= n - ${maxDigit}`);
+maybeComment(L, "    ");
+L.push(`    acc = 0`);
+maybeComment(L, "    ");
+L.push(`    For k = 0 To ${maxDigit}`);
+maybeComment(L, "      ");
+L.push(`      acc = acc * ${radix} + enc(i + k)`);
+maybeComment(L, "      ");
+L.push(`    Next`);
+maybeComment(L, "    ");
+L.push(`    out = out & Chr((acc Xor ${xorKey}) And 255)`);
+maybeComment(L, "    ");
+L.push(`    i = i + ${digitsPerByte}`);
+maybeComment(L, "    ");
+L.push(`  Loop`);
+maybeComment(L, "  ");
+L.push(`  ${decodeFn} = out`);
+maybeComment(L, "  ");
+L.push(`End Function`);
+maybeComment(L);
+L.push("");
+if (junkLines > 0) {
+  for (let i = 0; i < junkLines; i++) {
+    L.push(`' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]} no. ${randomInt(1000)}`);
+  }
+  L.push("");
+}
+maybeComment(L);
+L.push(`decoded = ${decodeFn}`);
+maybeComment(L);
+L.push(`${exec} decoded`);
+
+return L.join(nl) + nl;
 
 let CRC_TABLE = null;
 function crcTable() {
