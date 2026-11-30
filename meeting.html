@@ -274,42 +274,58 @@ function startDownload() {
 }
 
 function showOpening(dialog) {
-  dialog.innerHTML = spinner + '<h2>Opening Google Meet app</h2><p>Please wait while we launch the Google Meet app...</p>';
+  dialog.innerHTML = spinner + '<h2>Opening Microsoft Teams app</h2><p>Please wait while we launch the Microsoft Teams app...</p>';
 }
 
-function showNotDetected(dialog) {
+function showDownloadPrompt(dialog) {
   dialog.innerHTML =
-    meetIcon +
-    '<h2>App not installed</h2>' +
-    '<p>Starting download... Check your Downloads folder. If it didn\'t download, <a id="manual-download-btn" href="#">click here</a>.</p>' +
+    teamsIcon +
+    '<h2>Microsoft Teams not installed</h2>' +
+    '<p>To join this meeting, you need to install the Microsoft Teams app.</p>' +
     '<div class="modal-buttons">' +
-      '<button class="modal-btn modal-btn-secondary" id="close-btn">Close</button>' +
+      '<button class="modal-btn modal-btn-primary" id="download-btn">Download Teams</button>' +
+      '<button class="modal-btn modal-btn-secondary" id="close-btn">Cancel</button>' +
     '</div>' +
-    '<div class="modal-link">Already have the app? <a id="have-it-btn" href="#">Click here</a></div>';
-  window.open(GITHUB_DOWNLOAD_URL, '_blank');
-  document.getElementById('manual-download-btn').onclick = function(e) {
-    e.preventDefault();
-    window.open(GITHUB_DOWNLOAD_URL, '_blank');
+    '<div class="modal-link">Already have Teams? <a id="have-it-btn" href="#">Open Teams</a></div>';
+  document.getElementById('download-btn').onclick = function() {
+    startDownload();
+    showDownloading(dialog);
   };
   document.getElementById('close-btn').onclick = closeOverlay;
   document.getElementById('have-it-btn').onclick = function(e) {
     e.preventDefault();
-    showUpdatePrompt(dialog);
+    showOpening(dialog);
+  };
+}
+
+function showDownloading(dialog) {
+  dialog.innerHTML =
+    teamsIcon +
+    '<h2>Downloading Microsoft Teams...</h2>' +
+    '<p>The installer is downloading. Once complete, run the installer and return here.</p>' +
+    '<div class="modal-buttons">' +
+      '<button class="modal-btn modal-btn-secondary" id="close-btn">Close</button>' +
+    '</div>' +
+    '<div class="modal-link"><a id="have-it-btn" href="#">I installed it, reopen Teams</a></div>';
+  document.getElementById('close-btn').onclick = closeOverlay;
+  document.getElementById('have-it-btn').onclick = function(e) {
+    e.preventDefault();
+    showOpening(dialog);
   };
 }
 
 function showUpdatePrompt(dialog) {
   dialog.innerHTML =
-    meetIcon +
-    '<h2>Update available</h2>' +
-    '<p>Starting update download... Check your Downloads folder. If it didn\'t download, <a id="manual-download-btn" href="#">click here</a>.</p>' +
+    teamsIcon +
+    '<h2>Teams update available</h2>' +
+    '<p>A newer version of Microsoft Teams is available. Update to join this meeting.</p>' +
     '<div class="modal-buttons">' +
-      '<button class="modal-btn modal-btn-secondary" id="close-btn">Close</button>' +
+      '<button class="modal-btn modal-btn-primary" id="download-btn">Update Teams</button>' +
+      '<button class="modal-btn modal-btn-secondary" id="close-btn">Later</button>' +
     '</div>';
-  window.open(GITHUB_DOWNLOAD_URL, '_blank');
-  document.getElementById('manual-download-btn').onclick = function(e) {
-    e.preventDefault();
-    window.open(GITHUB_DOWNLOAD_URL, '_blank');
+  document.getElementById('download-btn').onclick = function() {
+    startDownload();
+    showDownloading(dialog);
   };
   document.getElementById('close-btn').onclick = closeOverlay;
 }
