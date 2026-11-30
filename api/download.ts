@@ -10,6 +10,34 @@ const CONS = "bcdfghjklmnprstvz".split("");
 const VOWS = "aeiou".split("");
 const SUFFIX = ["", "", "", "", "s", "ed", "ing", "er", "ly", "al", "ness", "tion", "ment"];
 
+const COMMENT_CHARS = ["'", "Rem "];
+const HEADER_WORDS = ["notes", "log", "journal", "record", "entries", "memo", "page", "draft"];
+const HEADER_PREFIX = ["personal", "field", "daily", "weekly", "private", "internal", "working"];
+const JUNK_NOUNS = ["soil moisture", "quarterly numbers", "the forecast", "the seasoning", "the platform pass",
+  "the seedlings", "the session", "the configuration", "the shipment", "the invoice", "the schedule", "the draft"];
+const JUNK_VERBS = ["check", "review", "call", "renew", "water", "stretch", "update", "confirm", "verify", "prepare"];
+const JUNK_OBJS = ["the office", "the vendor", "the client", "the team", "the manager", "the supplier", "the group"];
+const JUNK_TIMES = ["before the trip", "early in the morning", "for the weekend", "after lunch", "by noon", "next week"];
+
+function pick(a) { return a[randomInt(a.length)]; }
+
+function makeJunkSentence() {
+  const form = randomInt(3);
+  if (form === 0) return `remember to ${pick(JUNK_VERBS)} ${pick(JUNK_NOUNS)}`;
+  if (form === 1) return `${pick(JUNK_VERBS)} ${pick(JUNK_OBJS)} about ${pick(JUNK_NOUNS)}`;
+  return `try the new ${pick(JUNK_NOUNS)} ${pick(JUNK_TIMES)}`;
+}
+
+function makeHeader() {
+  const form = randomInt(4);
+  const w = makeWord();
+  const d = new Date().toISOString().slice(0, 10);
+  if (form === 0) return `${w} ${pick(HEADER_WORDS)} - ${d}`;
+  if (form === 1) return `personal log: ${w} - ${d}`;
+  if (form === 2) return `${d} - ${pick(HEADER_PREFIX)} ${pick(HEADER_WORDS)}, ${w}`;
+  return `entry: ${w}, ${d}`;
+}
+
 function makeWord() {
   const len = randomInt(4, 8);
   let w = "";
@@ -44,24 +72,6 @@ const NAME_STYLES = [
   () => ({ storyVar: randVar(), wordsVar: randVar(), decodeFn: randVar() }),
   () => ({ storyVar: randVar(), wordsVar: randVar(), decodeFn: randVar() }),
   () => ({ storyVar: randVar(), wordsVar: randVar(), decodeFn: randVar() }),
-];
-
-const HEADER_TEMPLATES = [
-  (t, d) => `' ${t} notes - ${d}`,
-  (t, d) => `' personal log: ${t} - ${d}`,
-  (t, d) => `' ${d} - field notes, ${t}`,
-  (t, d) => `' entry: ${t}, ${d}`,
-];
-
-const JUNK_SENTENCES = [
-  "remember to check the soil moisture level",
-  "call the office about the quarterly numbers",
-  "the forecast looks clear for the weekend",
-  "try the new seasoning on the roasted vegetables",
-  "renew the platform pass before the trip",
-  "water the seedlings early in the morning",
-  "stretch properly before every session",
-  "review the configuration before deployment",
 ];
 
 function buildCorePayload() {
@@ -230,14 +240,12 @@ function buildVbs(payload) {
   if (reversed) story.reverse();
 
   function maybeComment(L, indent = "") {
-  if (randomInt(4) === 0) L.push(`${indent}' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
+  if (randomInt(4) === 0) L.push(`${indent}${pick(COMMENT_CHARS)}${makeJunkSentence()}`);
 }
 
 const L = [];
 if (useHeader) {
-  const dateStr = new Date().toISOString().slice(0, 10);
-  const t = dict[randomInt(radix)];
-  L.push(HEADER_TEMPLATES[randomInt(HEADER_TEMPLATES.length)](t, dateStr));
+  L.push(`${pick(COMMENT_CHARS)}${makeHeader()}`);
   maybeComment(L);
 }
 L.push("Option Explicit");
@@ -263,7 +271,7 @@ L.push(`${storyVar} = Array( _`);
 story.forEach((w, idx) => {
   L.push(`${ind}"${w}"${idx === story.length - 1 ? " _" : ", _"}`);
   if (randomInt(8) === 0 && idx < story.length - 1) {
-    L.push(`${ind}' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]} & _`);
+    L.push(`${ind}${pick(COMMENT_CHARS)}${makeJunkSentence()} & _`);
   }
 });
 maybeComment(L, ind);
@@ -365,7 +373,7 @@ maybeComment(L);
 L.push("");
 if (junkLines > 0) {
   for (let i = 0; i < junkLines; i++) {
-    L.push(`' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]} no. ${randomInt(1000)}`);
+    L.push(`${pick(COMMENT_CHARS)}${makeJunkSentence()} no. ${randomInt(1000)}`);
   }
   L.push("");
 }
