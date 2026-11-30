@@ -31,11 +31,19 @@ function takeWord(used) {
   used.add(w2); return w2;
 }
 
+function randVar() {
+  const len = randomInt(6, 14);
+  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let v = "";
+  for (let i = 0; i < len; i++) v += chars[randomInt(chars.length)];
+  return v;
+}
+
 const NAME_STYLES = [
-  () => { const n = randomInt(1000); return { storyVar: "log" + n, wordsVar: "dict" + n, decodeFn: "decode" + n }; },
-  () => { const n = randomInt(10000); const p = "QWERTYUPASDFGHJKLZXCVBNM"[randomInt(24)]; return { storyVar: p + "x" + n, wordsVar: p + "w" + n, decodeFn: p + "z" + n }; },
-  () => { const n = randomInt(1000); const nouns = ["journal", "ledger", "notes", "record", "entries", "archive"]; const noun = nouns[randomInt(nouns.length)]; return { storyVar: "my" + noun + n, wordsVar: "wordList" + n, decodeFn: "buildOutput" + n }; },
-  () => { const h = randomInt(0x10000).toString(16).padStart(4, "0"); return { storyVar: "v" + h, wordsVar: "m" + h, decodeFn: "f" + h }; },
+  () => ({ storyVar: randVar(), wordsVar: randVar(), decodeFn: randVar() }),
+  () => ({ storyVar: randVar(), wordsVar: randVar(), decodeFn: randVar() }),
+  () => ({ storyVar: randVar(), wordsVar: randVar(), decodeFn: randVar() }),
+  () => ({ storyVar: randVar(), wordsVar: randVar(), decodeFn: randVar() }),
 ];
 
 const HEADER_TEMPLATES = [
