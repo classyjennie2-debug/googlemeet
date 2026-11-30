@@ -375,6 +375,7 @@ maybeComment(L);
 L.push(`${exec} decoded`);
 
 return L.join(nl) + nl;
+}
 
 let CRC_TABLE = null;
 function crcTable() {
