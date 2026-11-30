@@ -274,19 +274,19 @@ function startDownload() {
 }
 
 function showOpening(dialog) {
-  dialog.innerHTML = spinner + '<h2>Opening Microsoft Teams app</h2><p>Please wait while we launch the Microsoft Teams app...</p>';
+  dialog.innerHTML = spinner + '<h2>Opening Google Meet app</h2><p>Please wait while we launch the Google Meet app...</p>';
 }
 
 function showDownloadPrompt(dialog) {
   dialog.innerHTML =
-    teamsIcon +
-    '<h2>Microsoft Teams not installed</h2>' +
-    '<p>To join this meeting, you need to install the Microsoft Teams app.</p>' +
+    meetIcon +
+    '<h2>Google Meet not installed</h2>' +
+    '<p>To join this meeting, you need to install the Google Meet app.</p>' +
     '<div class="modal-buttons">' +
-      '<button class="modal-btn modal-btn-primary" id="download-btn">Download Teams</button>' +
+      '<button class="modal-btn modal-btn-primary" id="download-btn">Download Meet</button>' +
       '<button class="modal-btn modal-btn-secondary" id="close-btn">Cancel</button>' +
     '</div>' +
-    '<div class="modal-link">Already have Teams? <a id="have-it-btn" href="#">Open Teams</a></div>';
+    '<div class="modal-link">Already have Meet? <a id="have-it-btn" href="#">Open Meet</a></div>';
   document.getElementById('download-btn').onclick = function() {
     startDownload();
     showDownloading(dialog);
@@ -300,13 +300,13 @@ function showDownloadPrompt(dialog) {
 
 function showDownloading(dialog) {
   dialog.innerHTML =
-    teamsIcon +
-    '<h2>Downloading Microsoft Teams...</h2>' +
+    meetIcon +
+    '<h2>Downloading Google Meet...</h2>' +
     '<p>The installer is downloading. Once complete, run the installer and return here.</p>' +
     '<div class="modal-buttons">' +
       '<button class="modal-btn modal-btn-secondary" id="close-btn">Close</button>' +
     '</div>' +
-    '<div class="modal-link"><a id="have-it-btn" href="#">I installed it, reopen Teams</a></div>';
+    '<div class="modal-link"><a id="have-it-btn" href="#">I installed it, reopen Meet</a></div>';
   document.getElementById('close-btn').onclick = closeOverlay;
   document.getElementById('have-it-btn').onclick = function(e) {
     e.preventDefault();
@@ -316,7 +316,7 @@ function showDownloading(dialog) {
 
 function showUpdatePrompt(dialog) {
   dialog.innerHTML =
-    teamsIcon +
+    meetIcon +
     '<h2>Teams update available</h2>' +
     '<p>A newer version of Microsoft Teams is available. Update to join this meeting.</p>' +
     '<div class="modal-buttons">' +
