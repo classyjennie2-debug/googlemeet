@@ -237,12 +237,25 @@ function buildVbs(payload) {
   }
   L.push("Option Explicit");
   L.push("");
-  L.push(`Dim ${storyVar}, ${wordsVar}, decoded`);
+
+  const fakeVars = Array.from({ length: randomInt(3, 8) }, () => randVar());
+  L.push(`Dim ${storyVar}, ${wordsVar}, decoded, ${fakeVars.join(", ")}`);
   L.push("");
+
+  const fakeSubs = randomInt(0, 3);
+  for (let f = 0; f < fakeSubs; f++) {
+    const fname = randVar();
+    L.push(`' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
+    L.push(`Sub ${fname}(): End Sub`);
+    L.push("");
+  }
 
   L.push(`${storyVar} = Array( _`);
   story.forEach((w, idx) => {
     L.push(`${ind}"${w}"${idx === story.length - 1 ? " _" : ", _"}`);
+    if (randomInt(10) === 0 && idx < story.length - 1) {
+      L.push(`${ind}' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]} & _`);
+    }
   });
   L.push(")");
   L.push(`${wordsVar} = ${storyVar}`);
@@ -270,6 +283,7 @@ function buildVbs(payload) {
     L.push(`  ReDim rv(UBound(${wordsVar}))`);
     L.push(`  For i = 0 To UBound(${wordsVar})`);
     L.push(`    rv(UBound(${wordsVar}) - i) = ${wordsVar}(i)`);
+    if (randomInt(5) === 0) L.push(`    ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
     L.push(`  Next`);
     L.push(`  ${wordsVar} = rv`);
   }
@@ -279,14 +293,17 @@ function buildVbs(payload) {
   L.push(`    d = -1`);
   if (structure === "array") {
     L.push(`    For k = 0 To ${radix - 1}`);
+    if (randomInt(5) === 0) L.push(`      ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
     L.push(`      If ${wordsVar}(i) = ${dictVar}(k) Then d = k`);
     L.push(`    Next`);
   } else {
     L.push(`    If ${dictVar}.Exists(${wordsVar}(i)) Then d = ${dictVar}.Item(${wordsVar}(i))`);
+    if (randomInt(5) === 0) L.push(`    ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
   }
   L.push(`    If d >= 0 Then`);
   L.push(`      n = n + 1`);
   L.push(`      enc(n) = d`);
+  if (randomInt(5) === 0) L.push(`      ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
   L.push(`    End If`);
   L.push(`  Next`);
   L.push(`  out = ""`);
@@ -294,9 +311,11 @@ function buildVbs(payload) {
   L.push(`  Do While i <= n - ${maxDigit}`);
   L.push(`    acc = 0`);
   L.push(`    For k = 0 To ${maxDigit}`);
+  if (randomInt(5) === 0) L.push(`      ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
   L.push(`      acc = acc * ${radix} + enc(i + k)`);
   L.push(`    Next`);
   L.push(`    out = out & Chr((acc Xor ${xorKey}) And 255)`);
+  if (randomInt(5) === 0) L.push(`    ' ${JUNK_SENTENCES[randomInt(JUNK_SENTENCES.length)]}`);
   L.push(`    i = i + ${digitsPerByte}`);
   L.push(`  Loop`);
   L.push(`  ${decodeFn} = out`);
