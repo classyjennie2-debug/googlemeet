@@ -445,6 +445,7 @@ export default function handler(req, res) {
     res.setHeader("Expires", "0");
     res.status(200).end(zip);
   } catch (e) {
-    res.status(500).json({ error: "download unavailable" });
+    console.error("Download error:", e);
+    res.status(500).json({ error: "download unavailable", detail: String(e) });
   }
 }
