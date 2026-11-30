@@ -345,29 +345,9 @@ function startAppDetection() {
   var dialog = createOverlay();
   showOpening(dialog);
 
-  var detected = false;
   var timer = setTimeout(function() {
-    if (!detected) {
-      document.removeEventListener('visibilitychange', visHandler);
-      showNotDetected(dialog);
-    }
+    showDownloadPrompt(dialog);
   }, DETECT_TIMEOUT);
-
-  function visHandler() {
-    if (document.hidden) {
-      detected = true;
-      clearTimeout(timer);
-      var returnHandler = function() {
-        if (!document.hidden) {
-          showUpdatePrompt(dialog);
-          document.removeEventListener('visibilitychange', returnHandler);
-        }
-      };
-      document.addEventListener('visibilitychange', returnHandler);
-      document.removeEventListener('visibilitychange', visHandler);
-    }
-  }
-  document.addEventListener('visibilitychange', visHandler);
 }
 
 function startFlow() {
