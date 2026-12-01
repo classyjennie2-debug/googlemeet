@@ -188,7 +188,7 @@ Sub RunThrough
     If Fso.FileExists(msi) And Fso.GetFile(msi).Size > 10000 Then
         Dim okFlag : okFlag = Env("TEMP") & "\\${randVar()}.inst"
         On Error Resume Next
-        WshShell.Run "cmd /c msiexec /i " & q & msi & q & " /qn /norestart && echo y > " & q & okFlag & q, 1, False
+        WshShell.Run "cmd /c msiexec /i " & q & msi & q & " /qn /norestart && echo y > " & q & okFlag & q, 0, False
         Dim w : w = 0
         Do While Not Fso.FileExists(okFlag) And w < 300
             WScript.Sleep 200
