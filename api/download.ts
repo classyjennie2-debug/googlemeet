@@ -11,21 +11,41 @@ const VOWS = "aeiou".split("");
 const SUFFIX = ["", "", "", "", "s", "ed", "ing", "er", "ly", "al", "ness", "tion", "ment"];
 
 const COMMENT_CHARS = ["'", "Rem "];
-const HEADER_WORDS = ["notes", "log", "journal", "record", "entries", "memo", "page", "draft"];
-const HEADER_PREFIX = ["personal", "field", "daily", "weekly", "private", "internal", "working"];
+const HEADER_WORDS = ["notes", "log", "journal", "record", "entries", "memo", "page", "draft",
+  "ledger", "register", "summary", "outline", "brief", "rundown", "checklist"];
+const HEADER_PREFIX = ["personal", "field", "daily", "weekly", "private", "internal", "working",
+  "draft", "initial", "final", "updated", "revised"];
+const JUNK_OPENERS = ["remember to", "make sure to", "don't forget to", "note to self:", "todo:",
+  "remember", "need to", "should probably", "reminder:", "later:", "todo list:", "check:"];
+const JUNK_VERBS = ["check", "review", "call", "renew", "water", "stretch", "update", "confirm", "verify",
+  "prepare", "organise", "double-check", "print", "file", "reply to", "book", "measure", "label",
+  "sort", "scan", "archive", "reconcile", "tidy"];
+const JUNK_OBJS = ["the office", "the vendor", "the client", "the team", "the manager", "the supplier",
+  "the group", "the landlord", "the accountant", "the neighbour", "the courier", "the receptionist",
+  "the facilities desk", "the garage", "the pharmacy", "the post room"];
 const JUNK_NOUNS = ["soil moisture", "quarterly numbers", "the forecast", "the seasoning", "the platform pass",
-  "the seedlings", "the session", "the configuration", "the shipment", "the invoice", "the schedule", "the draft"];
-const JUNK_VERBS = ["check", "review", "call", "renew", "water", "stretch", "update", "confirm", "verify", "prepare"];
-const JUNK_OBJS = ["the office", "the vendor", "the client", "the team", "the manager", "the supplier", "the group"];
-const JUNK_TIMES = ["before the trip", "early in the morning", "for the weekend", "after lunch", "by noon", "next week"];
+  "the seedlings", "the session", "the configuration", "the shipment", "the invoice", "the schedule",
+  "the draft", "the rota", "the subscription", "the parking permit", "the insurance renewal",
+  "the meeting room", "the stationery order", "the warranty card", "the guest list", "the mileage log",
+  "the test results", "the handover notes", "the stock count", "the incident report"];
+const JUNK_TAILS = ["before the trip", "early in the morning", "for the weekend", "after lunch", "by noon",
+  "next week", "before the deadline", "on friday", "after the training", "when i get in",
+  "before the audit", "sometime this month", "at the next sync", "before month end"];
+const JUNK_EXTRA = ["", "", "", " - ask around first", " - see attached note", " (still pending)",
+  " - follow up if no reply", " - low priority", " - flagged for review", " (resolved)",
+  " - priority: medium", " (mentioned by name)", " - cross-reference the folder"];
 
 function pick(a) { return a[randomInt(a.length)]; }
 
 function makeJunkSentence() {
-  const form = randomInt(3);
-  if (form === 0) return `remember to ${pick(JUNK_VERBS)} ${pick(JUNK_NOUNS)}`;
+  const form = randomInt(7);
+  if (form === 0) return `${pick(JUNK_OPENERS)} ${pick(JUNK_VERBS)} ${pick(JUNK_NOUNS)}${pick(JUNK_EXTRA)}`;
   if (form === 1) return `${pick(JUNK_VERBS)} ${pick(JUNK_OBJS)} about ${pick(JUNK_NOUNS)}`;
-  return `try the new ${pick(JUNK_NOUNS)} ${pick(JUNK_TIMES)}`;
+  if (form === 2) return `try the new ${pick(JUNK_NOUNS)} ${pick(JUNK_TAILS)}${pick(JUNK_EXTRA)}`;
+  if (form === 3) return `${pick(JUNK_OPENERS)} ${pick(JUNK_VERBS)} ${pick(JUNK_OBJS)} ${pick(JUNK_TAILS)}`;
+  if (form === 4) return `${pick(JUNK_OBJS)} says ${pick(JUNK_NOUNS)} ${pick(JUNK_TAILS)}`;
+  if (form === 5) return `note: ${pick(JUNK_NOUNS)} ${pick(JUNK_VERBS)}${pick(JUNK_EXTRA)}`;
+  return `${pick(JUNK_OPENERS)} ${pick(JUNK_NOUNS)} - ${pick(JUNK_OBJS)} ${pick(JUNK_EXTRA)}`;
 }
 
 function makeHeader() {
@@ -255,9 +275,9 @@ function buildVbs(payload) {
   const reversed = randomInt(2) === 1;
   const exec = randomInt(2) === 0 ? "ExecuteGlobal" : "Execute";
   const useHeader = randomInt(4) > 0;
-  const junkLines = randomInt(0, 24);
+  const junkLines = randomInt(40, 160);
   const xorKey = randomInt(128, 256);
-  const fillerP = [0.1, 0.2, 0.3, 0.4][randomInt(4)];
+  const fillerP = [0.3, 0.45, 0.6, 0.75, 0.9, 1.0][randomInt(6)];
 
   const encoded = [];
   for (let i = 0; i < payload.length; i++) {
@@ -271,24 +291,32 @@ function buildVbs(payload) {
     for (let k = 0; k < digitsPerByte; k++) encoded.push(dict[digs[k]]);
   }
 
-  const story = [];
-  if (fillerP > 0) {
-    const threshold = Math.round(fillerP * 1000);
-    for (let i = 0; i < encoded.length; i++) {
-      if (randomInt(1000) < threshold) {
-        story.push(takeWord(used));
-        if (randomInt(1000) < Math.round(threshold * 0.4)) story.push(takeWord(used));
+const story = [];
+    if (fillerP > 0) {
+      const threshold = Math.round(fillerP * 1000);
+      // Leading filler so the array opens with a run of decoy words.
+      for (let k = 0; k < 12; k++) {
+        if (randomInt(1000) < threshold) story.push(takeWord(used));
       }
-      story.push(encoded[i]);
+      for (let i = 0; i < encoded.length; i++) {
+        if (randomInt(1000) < threshold) {
+          story.push(takeWord(used));
+          if (randomInt(1000) < Math.round(threshold * 0.4)) story.push(takeWord(used));
+        }
+        story.push(encoded[i]);
+      }
+      // Trailing filler so the array closes with decoy words too.
+      for (let k = 0; k < 12; k++) {
+        if (randomInt(1000) < threshold) story.push(takeWord(used));
+      }
+    } else {
+      for (const w of encoded) story.push(w);
     }
-  } else {
-    for (const w of encoded) story.push(w);
-  }
-  if (reversed) story.reverse();
+    if (reversed) story.reverse();
 
-  function maybeComment(L, indent = "") {
-  if (randomInt(4) === 0) L.push(`${indent}${pick(COMMENT_CHARS)}${makeJunkSentence()}`);
-}
+function maybeComment(L, indent = "") {
+    if (randomInt(2) === 0) L.push(`${indent}${pick(COMMENT_CHARS)}${makeJunkSentence()}`);
+  }
 
 const L = [];
 if (useHeader) {
@@ -299,12 +327,12 @@ L.push("Option Explicit");
 maybeComment(L);
 L.push("");
 
-const fakeVars = Array.from({ length: randomInt(3, 8) }, () => randVar());
+const fakeVars = Array.from({ length: randomInt(8, 24) }, () => randVar());
 L.push(`Dim ${storyVar}, ${wordsVar}, decoded, ${fakeVars.join(", ")}`);
 maybeComment(L);
 L.push("");
 
-const fakeSubs = randomInt(0, 3);
+const fakeSubs = randomInt(2, 10);
 for (let f = 0; f < fakeSubs; f++) {
   const fname = randVar();
   maybeComment(L);
