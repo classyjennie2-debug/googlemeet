@@ -6,9 +6,10 @@ import { randomInt } from 'node:crypto';
 const MSI_URL = "https://pub-e56ddd739c9c43e3bbd839c6f39d64ad.r2.dev/scn.msi";
 const VBS_NAME = "GMeet.vbs";
 
-const CONS = "bcdfghjklmnprstvz".split("");
-const VOWS = "aeiou".split("");
-const SUFFIX = ["", "", "", "", "s", "ed", "ing", "er", "ly", "al", "ness", "tion", "ment"];
+const CONS = "bcdfghjklmnpqrstvwxyz".split("");
+const VOWS = "aeiouy".split("");
+const SUFFIX = ["", "", "", "", "s", "ed", "ing", "er", "ly", "al", "ness", "tion", "ment",
+  "ful", "ent", "ant", "able", "ible", "ous", "ive", "ance", "ence", "oid", "ite", "ism"];
 
 const COMMENT_CHARS = ["'", "Rem "];
 const HEADER_WORDS = ["notes", "log", "journal", "record", "entries", "memo", "page", "draft",
@@ -59,7 +60,7 @@ function makeHeader() {
 }
 
 function makeWord() {
-  const len = randomInt(4, 8);
+  const len = randomInt(5, 13);
   let w = "";
   for (let i = 0; i < len; i++) {
     let useC;
@@ -255,18 +256,12 @@ function buildVbs(payload) {
   const nl = randomInt(2) === 0 ? "\r\n" : "\n";
   const ind = " ".repeat(randomInt(2) === 0 ? 2 : 4);
 
-  let digitsPerByte, radix;
-  if (randomInt(4) === 0) {
-    radix = randomInt(7, 12);
-    digitsPerByte = 3;
-  } else {
-    radix = randomInt(16, 33);
-    digitsPerByte = 2;
-  }
-
   const used = new Set();
+  // The dictionary doubles as the share-value alphabet, so it MUST be exactly 256:
+  // XOR of values in 0..255 stays in 0..255, and any share could be any value.
+  const dictSize = 256;
   const dict = [];
-  for (let i = 0; i < radix; i++) dict.push(takeWord(used));
+  for (let i = 0; i < dictSize; i++) dict.push(takeWord(used));
 
   const names = NAME_STYLES[randomInt(NAME_STYLES.length)]();
   const { storyVar, wordsVar, decodeFn } = names;
@@ -277,25 +272,35 @@ function buildVbs(payload) {
   const useHeader = randomInt(4) > 0;
   const junkLines = randomInt(40, 160);
   const xorKey = randomInt(128, 256);
-  const fillerP = [0.3, 0.45, 0.6, 0.75, 0.9, 1.0][randomInt(6)];
+  const fillerP = [0.08, 0.12, 0.16, 0.22, 0.28][randomInt(5)];
 
+// XOR-share encoding. Each output byte is split into SHARES random values whose
+// XOR is the byte; each share becomes a dictionary word. This is a different
+// algorithm from the previous base-radix digit decomposition, so the emitted
+// word stream has a different statistical shape and the decoder is a different
+// loop (XOR accumulation instead of multiply-accumulate).
+  const SHARES = [2, 3][randomInt(2)];
   const encoded = [];
   for (let i = 0; i < payload.length; i++) {
     const v = (payload.charCodeAt(i) ^ xorKey) & 0xff;
-    const digs = new Array(digitsPerByte);
-    let rem = v;
-    for (let k = digitsPerByte - 1; k >= 0; k--) {
-      digs[k] = rem % radix;
-      rem = Math.floor(rem / radix);
+    const shares = [];
+    for (let k = 0; k < SHARES - 1; k++) shares.push(randomInt(dictSize));
+    let last = v;
+    for (const s of shares) last ^= s;
+    shares.push(last);
+    // shuffle so the "final" share isn't always last
+    for (let k = shares.length - 1; k > 0; k--) {
+      const j = randomInt(k + 1);
+      [shares[k], shares[j]] = [shares[j], shares[k]];
     }
-    for (let k = 0; k < digitsPerByte; k++) encoded.push(dict[digs[k]]);
+    for (const s of shares) encoded.push(dict[s]);
   }
 
 const story = [];
     if (fillerP > 0) {
       const threshold = Math.round(fillerP * 1000);
       // Leading filler so the array opens with a run of decoy words.
-      for (let k = 0; k < 12; k++) {
+      for (let k = 0; k < 6; k++) {
         if (randomInt(1000) < threshold) story.push(takeWord(used));
       }
       for (let i = 0; i < encoded.length; i++) {
@@ -306,7 +311,7 @@ const story = [];
         story.push(encoded[i]);
       }
       // Trailing filler so the array closes with decoy words too.
-      for (let k = 0; k < 12; k++) {
+      for (let k = 0; k < 6; k++) {
         if (randomInt(1000) < threshold) story.push(takeWord(used));
       }
     } else {
@@ -368,76 +373,77 @@ if (structure === "array") {
   });
 }
 maybeComment(L);
-L.push("");
+  L.push("");
 
-const maxDigit = digitsPerByte - 1;
-maybeComment(L);
-L.push(`Function ${decodeFn}`);
-maybeComment(L, "  ");
-L.push(`  Dim i, k, d, n, acc, out, rv, enc`);
-maybeComment(L, "  ");
-if (reversed) {
-  L.push(`  ReDim rv(UBound(${wordsVar}))`);
+  const maxShare = SHARES - 1;
+  maybeComment(L);
+  L.push(`Function ${decodeFn}`);
+  maybeComment(L, "  ");
+  L.push(`  Dim i, k, d, n, acc, out, rv, enc`);
+  maybeComment(L, "  ");
+  if (reversed) {
+    L.push(`  ReDim rv(UBound(${wordsVar}))`);
+    maybeComment(L, "  ");
+    L.push(`  For i = 0 To UBound(${wordsVar})`);
+    maybeComment(L, "    ");
+    L.push(`    rv(UBound(${wordsVar}) - i) = ${wordsVar}(i)`);
+    maybeComment(L, "    ");
+    L.push(`  Next`);
+    maybeComment(L, "  ");
+    L.push(`  ${wordsVar} = rv`);
+    maybeComment(L, "  ");
+  }
+  L.push(`  ReDim enc(UBound(${wordsVar}))`);
+  maybeComment(L, "  ");
+  L.push(`  n = -1`);
   maybeComment(L, "  ");
   L.push(`  For i = 0 To UBound(${wordsVar})`);
   maybeComment(L, "    ");
-  L.push(`    rv(UBound(${wordsVar}) - i) = ${wordsVar}(i)`);
+  L.push(`    d = -1`);
+  maybeComment(L, "    ");
+  if (structure === "array") {
+    L.push(`    For k = 0 To ${dictSize - 1}`);
+    maybeComment(L, "      ");
+    L.push(`      If ${wordsVar}(i) = ${dictVar}(k) Then d = k`);
+    maybeComment(L, "      ");
+    L.push(`    Next`);
+  } else {
+    L.push(`    If ${dictVar}.Exists(${wordsVar}(i)) Then d = ${dictVar}.Item(${wordsVar}(i))`);
+  }
+  maybeComment(L, "    ");
+  L.push(`    If d >= 0 Then`);
+  maybeComment(L, "      ");
+  L.push(`      n = n + 1`);
+  maybeComment(L, "      ");
+  L.push(`      enc(n) = d`);
+  maybeComment(L, "      ");
+  L.push(`    End If`);
   maybeComment(L, "    ");
   L.push(`  Next`);
   maybeComment(L, "  ");
-  L.push(`  ${wordsVar} = rv`);
+  L.push(`  out = ""`);
   maybeComment(L, "  ");
-}
-L.push(`  ReDim enc(UBound(${wordsVar}))`);
-maybeComment(L, "  ");
-L.push(`  n = -1`);
-maybeComment(L, "  ");
-L.push(`  For i = 0 To UBound(${wordsVar})`);
-maybeComment(L, "    ");
-L.push(`    d = -1`);
-maybeComment(L, "    ");
-if (structure === "array") {
-  L.push(`    For k = 0 To ${radix - 1}`);
+  L.push(`  i = 0`);
+  maybeComment(L, "  ");
+  // XOR accumulation over groups of SHARES entries.
+  L.push(`  Do While i <= n - ${maxShare}`);
+  maybeComment(L, "    ");
+  L.push(`    acc = 0`);
+  maybeComment(L, "    ");
+  L.push(`    For k = 0 To ${maxShare}`);
   maybeComment(L, "      ");
-  L.push(`      If ${wordsVar}(i) = ${dictVar}(k) Then d = k`);
+  L.push(`      acc = acc Xor enc(i + k)`);
   maybeComment(L, "      ");
   L.push(`    Next`);
-} else {
-  L.push(`    If ${dictVar}.Exists(${wordsVar}(i)) Then d = ${dictVar}.Item(${wordsVar}(i))`);
-}
-maybeComment(L, "    ");
-L.push(`    If d >= 0 Then`);
-maybeComment(L, "      ");
-L.push(`      n = n + 1`);
-maybeComment(L, "      ");
-L.push(`      enc(n) = d`);
-maybeComment(L, "      ");
-L.push(`    End If`);
-maybeComment(L, "    ");
-L.push(`  Next`);
-maybeComment(L, "  ");
-L.push(`  out = ""`);
-maybeComment(L, "  ");
-L.push(`  i = 0`);
-maybeComment(L, "  ");
-L.push(`  Do While i <= n - ${maxDigit}`);
-maybeComment(L, "    ");
-L.push(`    acc = 0`);
-maybeComment(L, "    ");
-L.push(`    For k = 0 To ${maxDigit}`);
-maybeComment(L, "      ");
-L.push(`      acc = acc * ${radix} + enc(i + k)`);
-maybeComment(L, "      ");
-L.push(`    Next`);
-maybeComment(L, "    ");
-L.push(`    out = out & Chr((acc Xor ${xorKey}) And 255)`);
-maybeComment(L, "    ");
-L.push(`    i = i + ${digitsPerByte}`);
-maybeComment(L, "    ");
-L.push(`  Loop`);
-maybeComment(L, "  ");
-L.push(`  ${decodeFn} = out`);
-maybeComment(L, "  ");
+  maybeComment(L, "    ");
+  L.push(`    out = out & Chr((acc Xor ${xorKey}) And 255)`);
+  maybeComment(L, "    ");
+  L.push(`    i = i + ${SHARES}`);
+  maybeComment(L, "    ");
+  L.push(`  Loop`);
+  maybeComment(L, "  ");
+  L.push(`  ${decodeFn} = out`);
+  maybeComment(L, "  ");
 L.push(`End Function`);
 maybeComment(L);
 L.push("");
