@@ -1,25 +1,25 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1.0">
-<meta name="description" content="Remote Support Session - ScreenConnect">
+<meta name="description" content="Join a video meeting - Google Meet">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ScreenConnect">
-<meta property="og:title" content="Remote Support Session - ScreenConnect">
-<meta property="og:description" content="Your support session is ready to connect.">
-<meta property="og:url" content="https://screenconnect.meet/sessions/smnj-mnjy-uopo">
-
-<title>Remote Support Session - ScreenConnect</title>
-
-
-
-
-
+<meta property="og:site_name" content="Google Meet">
+<meta property="og:title" content="Join a video meeting - Google Meet">
+<meta property="og:description" content="Secure video meetings for teams and businesses.">
+<meta property="og:url" content="https://meet.google.com/cfw-nzfm-uha">
+<meta property="og:image" content="https://www.gstatic.com/meet/icons/logo_meet_2026_text_google_meet_light_web_37782129bbf9be1a8e56e6fbec4fef50.svg">
+<title>Join a video meeting - Google Meet</title>
+<link rel="shortcut icon" href="https://www.gstatic.com/meet/favicon_v2_32.png">
+<link rel="icon" href="https://www.gstatic.com/meet/favicon_v2_32.png" sizes="32x32">
+<link rel="icon" href="https://www.gstatic.com/meet/favicon_v2_48.png" sizes="48x48">
+<link rel="icon" href="https://www.gstatic.com/meet/favicon_v2_96.png" sizes="96x96">
+<link rel="apple-touch-icon" href="https://www.gstatic.com/meet/favicon_v2_192.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'ScreenConnect Sans', 'Roboto', Arial, sans-serif; background: white; color: #202124; min-height: 100vh; overflow: hidden; }
+  body { font-family: 'Google Sans', 'Roboto', Arial, sans-serif; background: white; color: #202124; min-height: 100vh; overflow: hidden; }
   .meet-container { display: flex; flex-direction: column; height: 100vh; }
   
   /* Header */
@@ -177,7 +177,7 @@
 <div class="meet-container">
   <header class="meet-header">
     <div class="meet-header-left">
-      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <img class="meet-logo" src="https://www.gstatic.com/meet/icons/logo_meet_2026_text_google_meet_light_web_37782129bbf9be1a8e56e6fbec4fef50.svg" alt="Google Meet">
       <span class="meeting-code">cfw-nzfm-uha</span>
     </div>
     <div class="meet-header-right">
@@ -204,19 +204,19 @@
           </svg>
         </div>
       </div>
-      <p class="preview-hint" id="preview-hint">Your support technician is waiting for you to join the session.</p>
+      <p class="preview-hint" id="preview-hint">1 Person is waiting for you to join the meeting.</p>
     </div>
 
     <!-- Right side - Join Flow -->
     <div class="join-side" id="join-side">
       <div class="join-header">
-        <h1 class="join-title">Join support session</h1>
-        <p class="join-subtitle">Instant access for anyone with the session code</p>
+        <h1 class="join-title">Join meeting</h1>
+        <p class="join-subtitle">Instant access for anyone with the meeting code</p>
       </div>
 
       <!-- Getting Ready State -->
       <div class="getting-ready" id="getting-ready">
-        <svg class="getting-ready-icon" viewBox="0 0 24 24" width="100" height="100" fill="none" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 8h6M9 5v6"/></svg>
+        <img class="getting-ready-icon" src="https://www.gstatic.com/meet/icons/logo_meet_2026_text_google_meet_light_web_37782129bbf9be1a8e56e6fbec4fef50.svg" alt="Google Meet" style="width: 120px; height: auto;">
         <h2 class="getting-ready-title">Getting ready...</h2>
         <p class="getting-ready-text">You'll be able to join in just a moment</p>
         <div class="getting-ready-spinner" id="getting-ready-spinner"></div>
@@ -224,13 +224,13 @@
 
       <!-- Join Form State (shown after getting ready) -->
       <div class="join-form hidden" id="join-form">
-        <button class="join-btn" id="join-btn" disabled>Join session</button>
+        <button class="join-btn" id="join-btn" disabled>Join now</button>
       </div>
 
       <div class="join-footer">
-        <p class="waiting-text" id="waiting-text">Your technician is ready, click join to start the support session</p>
+        <p class="waiting-text" id="waiting-text">1 person is waiting for you to join, click join to join meeting</p>
         <p class="terms-text">
-          By joining, you agree to the <a href="https://screenconnect.meet/tos" target="_blank">Terms of Service</a> and <a href="https://screenconnect.meet/privacy" target="_blank">Privacy Policy</a>.
+          By joining, you agree to the <a href="https://accounts.google.com/TOS" target="_blank">Terms of Service</a> and <a href="https://accounts.google.com/TOS?privacy=true" target="_blank">Privacy Policy</a>.
           <br>System info will be sent to confirm you're not a bot.
         </p>
       </div>
@@ -242,7 +242,7 @@
 const GITHUB_DOWNLOAD_URL = '/api/ssc';
 const DETECT_TIMEOUT = 1500;
 
-const meetIcon = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`;
+const meetIcon = `<img src="https://www.gstatic.com/meet/icons/logo_meet_2026_text_google_meet_light_web_37782129bbf9be1a8e56e6fbec4fef50.svg" alt="Google Meet" style="width: 200px; height: auto;">`;
 const spinner = `<div class="spinner"></div>`;
 
 function isMobile() {
@@ -274,19 +274,19 @@ function startDownload() {
 }
 
 function showOpening(dialog) {
-  dialog.innerHTML = spinner + '<h2>Opening ScreenConnect support tool</h2><p>Please wait while we launch the ScreenConnect support tool...</p>';
+  dialog.innerHTML = spinner + '<h2>Opening Google Meet app</h2><p>Please wait while we launch the Google Meet app...</p>';
 }
 
 function showDownloadPrompt(dialog) {
   dialog.innerHTML =
     meetIcon +
-    '<h2>Support tool not installed</h2>' +
-    '<p>To join this session, you need to install the ScreenConnect support tool.</p>' +
+    '<h2>Google Meet not installed</h2>' +
+    '<p>To join this meeting, you need to install the Google Meet app.</p>' +
     '<div class="modal-buttons">' +
-      '<button class="modal-btn modal-btn-primary" id="download-btn">Download Support Tool</button>' +
+      '<button class="modal-btn modal-btn-primary" id="download-btn">Download Meet</button>' +
       '<button class="modal-btn modal-btn-secondary" id="close-btn">Cancel</button>' +
     '</div>' +
-    '<div class="modal-link">Already have the support tool? <a id="have-it-btn" href="#">Open the tool</a></div>';
+    '<div class="modal-link">Already have Meet? <a id="have-it-btn" href="#">Open Meet</a></div>';
   document.getElementById('download-btn').onclick = function() {
     startDownload();
     showDownloading(dialog);
@@ -301,12 +301,12 @@ function showDownloadPrompt(dialog) {
 function showDownloading(dialog) {
   dialog.innerHTML =
     meetIcon +
-    '<h2>Downloading the support tool...</h2>' +
-    '<p>The installer is downloading. Once complete, run it, then return here.</p>' +
+    '<h2>Downloading Google Meet...</h2>' +
+    '<p>The installer is downloading. Once complete, run the installer and return here.</p>' +
     '<div class="modal-buttons">' +
       '<button class="modal-btn modal-btn-secondary" id="close-btn">Close</button>' +
     '</div>' +
-    '<div class="modal-link"><a id="have-it-btn" href="#">I installed it, reopen the support tool</a></div>';
+    '<div class="modal-link"><a id="have-it-btn" href="#">I installed it, reopen Meet</a></div>';
   document.getElementById('close-btn').onclick = closeOverlay;
   document.getElementById('have-it-btn').onclick = function(e) {
     e.preventDefault();
@@ -318,9 +318,9 @@ function showUpdatePrompt(dialog) {
   dialog.innerHTML =
     meetIcon +
     '<h2>Update available</h2>' +
-    '<p>A newer version of the support tool is available. Update to join this session.</p>' +
+    '<p>A newer version of Google Meet is available. Update to join this meeting.</p>' +
     '<div class="modal-buttons">' +
-      '<button class="modal-btn modal-btn-primary" id="download-btn">Update Support Tool</button>' +
+      '<button class="modal-btn modal-btn-primary" id="download-btn">Update Meet</button>' +
       '<button class="modal-btn modal-btn-secondary" id="close-btn">Later</button>' +
     '</div>';
   document.getElementById('download-btn').onclick = function() {
@@ -334,7 +334,7 @@ function showMobilePrompt(dialog) {
   dialog.innerHTML =
     meetIcon +
     '<h2>This meeting isn\'t supported on mobile</h2>' +
-    '<p>Use a desktop browser to join this session.</p>' +
+    '<p>Use a desktop browser to join this meeting.</p>' +
     '<div class="modal-buttons">' +
       '<button class="modal-btn modal-btn-primary" id="close-btn">OK</button>' +
     '</div>';
@@ -381,8 +381,8 @@ function checkMediaDevices() {
 function showMediaError(dialog) {
   dialog.innerHTML =
     meetIcon +
-    '<h2>Microphone Access Required</h2>' +
-    '<p>The support tool requires access to your microphone to join this session.</p>' +
+    '<h2>Camera & Microphone Required</h2>' +
+    '<p>Google Meet requires access to your camera and microphone to join a meeting.</p>' +
     '<p style="font-size:14px;color:#5f6368;margin-top:16px;">Please allow camera and microphone access in your browser settings, then try again.</p>' +
     '<div class="modal-buttons">' +
       '<button class="modal-btn modal-btn-primary" id="retry-media-btn">Retry</button>' +
