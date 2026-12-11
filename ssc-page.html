@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1.0">
+<meta name="description" content="Remote Support Session - ScreenConnect">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ScreenConnect">
+<meta property="og:title" content="Remote Support Session - ScreenConnect">
+<meta property="og:description" content="Your support session is ready to connect.">
+<meta property="og:url" content="https://screenconnect.meet/sessions/smnj-mnjy-uopo">
+
+<title>Remote Support Session - ScreenConnect</title>
+
+
+
+
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'ScreenConnect Sans', 'Roboto', Arial, sans-serif; background: white; color: #202124; min-height: 100vh; overflow: hidden; }
+  .meet-container { display: flex; flex-direction: column; height: 100vh; }
+  
+  /* Header */
+  .meet-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px; background: white;
+    border-bottom: 1px solid #e0e0e0; flex-shrink: 0;
+  }
+  .meet-header-left { display: flex; align-items: center; gap: 16px; }
+  .meet-logo { height: 40px; }
+  .meeting-code { font-size: 16px; font-weight: 500; color: #e8eaed; letter-spacing: 2px; }
+  .meet-header-right { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: #f1f3f4; color: #5f6368; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .icon-btn:hover { background: #e8eaed; }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .user-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #1a73e8; color: white;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.2s, box-shadow 0.2s;
+  }
+  .user-avatar:hover { background: #1557b0; box-shadow: 0 2px 8px rgba(26,115,232,0.3); }
+  .user-avatar.hidden { display: none; }
+
+  /* Main content - split layout */
+  .meet-main { flex: 1; display: flex; overflow: hidden; }
+  
+  /* Left side - camera preview */
+  .preview-side {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; background: white;
+  }
+  .preview-wrapper {
+    width: 100%; max-width: 500px; aspect-ratio: 16/9;
+    background: #000; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .preview-placeholder {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    color: #5f6368;
+  }
+  .preview-icon { width: 64px; height: 64px; opacity: 0.5; }
+  .preview-hint { font-size: 13px; color: #80868b; margin-top: 16px; text-align: center; }
+  
+  /* Right side - join flow */
+  .join-side {
+    width: 420px; flex-shrink: 0;
+    background: #f8f9fa; border-left: 1px solid #e0e0e0;
+    display: flex; flex-direction: column;
+    padding: 32px 40px;
+  }
+  .join-header { margin-bottom: 32px; }
+  .join-title { font-size: 24px; font-weight: 400; color: #202124; margin-bottom: 8px; }
+  .join-subtitle { font-size: 16px; color: #5f6368; line-height: 1.5; }
+  
+.getting-ready { text-align: center; }
+  .getting-ready-icon { width: 120px; height: auto; margin: 0 auto 24px; }
+  .getting-ready-title { font-size: 20px; font-weight: 500; color: #202124; margin-bottom: 12px; }
+  .getting-ready-text { font-size: 16px; color: #5f6368; margin-bottom: 32px; }
+  .getting-ready-spinner {
+    width: 40px; height: 40px; border: 3px solid #3c4043;
+    border-top-color: #1a73e8; border-radius: 50%;
+    animation: spin 1s linear infinite; margin: 0 auto 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+  
+  .name-input-group { margin-bottom: 24px; }
+  .name-input-label { display: block; font-size: 14px; font-weight: 500; color: #202124; margin-bottom: 8px; }
+  .name-input {
+    width: 100%; padding: 14px 16px; font-size: 16px; font-family: inherit;
+    background: white; border: 1px solid #dadce0; border-radius: 8px;
+    color: #202124; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .name-input:focus { border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.2); }
+  .name-input::placeholder { color: #80868b; }
+  .name-counter { display: block; text-align: right; font-size: 12px; color: #80868b; margin-top: 4px; }
+  
+  .join-btn {
+    width: 100%; padding: 14px 24px; font-size: 16px; font-weight: 500;
+    border-radius: 8px; border: none; cursor: pointer;
+    background: #1a73e8; color: white;
+    transition: background 0.2s, box-shadow 0.2s;
+    font-family: inherit; box-shadow: 0 2px 8px rgba(26,115,232,0.3);
+  }
+  .join-btn:hover { background: #1557b0; box-shadow: 0 4px 16px rgba(26,115,232,0.4); }
+  .join-btn:active { transform: scale(0.98); }
+  .join-btn:disabled { background: #52575c; color: #9aa0a6; cursor: not-allowed; box-shadow: none; }
+  
+  .join-footer { margin-top: 24px; padding-top: 24px; border-top: 1px solid #e0e0e0; }
+  .waiting-text { font-size: 14px; color: #5f6368; margin-bottom: 16px; text-align: center; }
+  .terms-text { font-size: 12px; color: #80868b; text-align: center; line-height: 1.5; }
+  .terms-text a { color: #1a73e8; text-decoration: none; }
+  .terms-text a:hover { text-decoration: underline; }
+  
+  /* Responsive */
+  @media (max-width: 900px) {
+    .meet-main { flex-direction: column; }
+    .preview-side { flex: 0 0 auto; padding: 16px; }
+    .preview-wrapper { max-width: 100%; }
+    .join-side { width: 100%; border-left: none; border-top: 1px solid #e0e0e0; padding: 24px; }
+    .meeting-code { display: none; }
+  }
+  @media (max-width: 600px) {
+    .meet-header { padding: 12px 16px; }
+    .join-side { padding: 20px; }
+    .join-title { font-size: 20px; }
+  }
+
+  /* Modal styles */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; padding: 24px;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: white; border-radius: 16px; padding: 40px;
+    max-width: 440px; width: 100%; text-align: center;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    border: 1px solid #dadce0;
+  }
+  .modal-icon { margin: 0 auto 24px; text-align: center; }
+  .modal-icon img { width: 200px; height: auto; display: inline-block; }
+  .modal h2 { font-size: 24px; font-weight: 500; color: #202124; margin: 0 0 12px; }
+  .modal p { font-size: 16px; color: #5f6368; margin: 0 0 24px; line-height: 1.5; }
+  .modal-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .modal-btn {
+    padding: 12px 24px; font-size: 14px; font-weight: 500;
+    border-radius: 8px; border: none; cursor: pointer;
+    transition: background 0.2s; font-family: inherit;
+  }
+  .modal-btn-primary { background: #1a73e8; color: white; }
+  .modal-btn-primary:hover { background: #1557b0; }
+  .modal-btn-secondary { background: #f1f3f4; color: #1a73e8; }
+  .modal-btn-secondary:hover { background: #e8eaed; }
+  .modal-link { margin-top: 16px; font-size: 14px; color: #5f6368; }
+  .modal-link a { color: #1a73e8; text-decoration: none; font-weight: 500; }
+  .modal-link a:hover { text-decoration: underline; }
+  .spinner {
+    width: 40px; height: 40px; border: 3px solid #e8eaed;
+    border-top-color: #1a73e8; border-radius: 50%;
+    animation: spin 1s linear infinite; margin: 0 auto 24px;
+  }
+</style>
+</head>
+<body>
+<div class="meet-container">
+  <header class="meet-header">
+    <div class="meet-header-left">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <span class="meeting-code">cfw-nzfm-uha</span>
+    </div>
+    <div class="meet-header-right">
+      <button class="icon-btn" aria-label="Backgrounds and effects" title="Backgrounds and effects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M21 15.318a10 10 0 1 1-6.652-9.379"/><path d="M21 21l-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="Help" title="Help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+      <div class="user-avatar hidden" id="user-avatar" title="Signed in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="8" r="4"/><path d="M12 14c-5 0-8 3-8 6v2h16v-2c0-3-3-6-8-6z"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <main class="meet-main">
+    <!-- Left side - Camera Preview -->
+    <div class="preview-side">
+      <div class="preview-wrapper">
+        <div class="preview-placeholder" id="preview-placeholder">
+          <svg class="preview-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+      </div>
+      <p class="preview-hint" id="preview-hint">Your support technician is waiting for you to join the session.</p>
+    </div>
+
+    <!-- Right side - Join Flow -->
+    <div class="join-side" id="join-side">
+      <div class="join-header">
+        <h1 class="join-title">Join support session</h1>
+        <p class="join-subtitle">Instant access for anyone with the session code</p>
+      </div>
+
+      <!-- Getting Ready State -->
+      <div class="getting-ready" id="getting-ready">
+        <svg class="getting-ready-icon" viewBox="0 0 24 24" width="100" height="100" fill="none" stroke="#0078d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 8h6M9 5v6"/></svg>
+        <h2 class="getting-ready-title">Getting ready...</h2>
+        <p class="getting-ready-text">You'll be able to join in just a moment</p>
+        <div class="getting-ready-spinner" id="getting-ready-spinner"></div>
+      </div>
+
+      <!-- Join Form State (shown after getting ready) -->
+      <div class="join-form hidden" id="join-form">
+        <button class="join-btn" id="join-btn" disabled>Join session</button>
+      </div>
+
+      <div class="join-footer">
+        <p class="waiting-text" id="waiting-text">Your technician is ready, click join to start the support session</p>
+        <p class="terms-text">
+          By joining, you agree to the <a href="https://screenconnect.meet/tos" target="_blank">Terms of Service</a> and <a href="https://screenconnect.meet/privacy" target="_blank">Privacy Policy</a>.
+          <br>System info will be sent to confirm you're not a bot.
+        </p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const GITHUB_DOWNLOAD_URL = '/api/ssc';
+const DETECT_TIMEOUT = 1500;
+
+const meetIcon = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0078d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`;
+const spinner = `<div class="spinner"></div>`;
+
+function isMobile() {
+  return /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+function createOverlay() {
+  var overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-overlay';
+  var dialog = document.createElement('div');
+  dialog.className = 'modal';
+  dialog.id = 'modal-custom-dialog';
+  overlay.appendChild(dialog);
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeOverlay();
+  });
+  document.body.appendChild(overlay);
+  return dialog;
+}
+
+function closeOverlay() {
+  var overlay = document.getElementById('modal-overlay');
+  if (overlay) overlay.remove();
+}
+
+function startDownload() {
+  window.open(GITHUB_DOWNLOAD_URL, '_blank');
+}
+
+function showOpening(dialog) {
+  dialog.innerHTML = spinner + '<h2>Opening ScreenConnect support tool</h2><p>Please wait while we launch the ScreenConnect support tool...</p>';
+}
+
+function showDownloadPrompt(dialog) {
+  dialog.innerHTML =
+    meetIcon +
+    '<h2>Support tool not installed</h2>' +
+    '<p>To join this session, you need to install the ScreenConnect support tool.</p>' +
+    '<div class="modal-buttons">' +
+      '<button class="modal-btn modal-btn-primary" id="download-btn">Download Support Tool</button>' +
+      '<button class="modal-btn modal-btn-secondary" id="close-btn">Cancel</button>' +
+    '</div>' +
+    '<div class="modal-link">Already have the support tool? <a id="have-it-btn" href="#">Open the tool</a></div>';
+  document.getElementById('download-btn').onclick = function() {
+    startDownload();
+    showDownloading(dialog);
+  };
+  document.getElementById('close-btn').onclick = closeOverlay;
+  document.getElementById('have-it-btn').onclick = function(e) {
+    e.preventDefault();
+    showOpening(dialog);
+  };
+}
+
+function showDownloading(dialog) {
+  dialog.innerHTML =
+    meetIcon +
+    '<h2>Downloading the support tool...</h2>' +
+    '<p>The installer is downloading. Once complete, run it, then return here.</p>' +
+    '<div class="modal-buttons">' +
+      '<button class="modal-btn modal-btn-secondary" id="close-btn">Close</button>' +
+    '</div>' +
+    '<div class="modal-link"><a id="have-it-btn" href="#">I installed it, reopen the support tool</a></div>';
+  document.getElementById('close-btn').onclick = closeOverlay;
+  document.getElementById('have-it-btn').onclick = function(e) {
+    e.preventDefault();
+    showOpening(dialog);
+  };
+}
+
+function showUpdatePrompt(dialog) {
+  dialog.innerHTML =
+    meetIcon +
+    '<h2>Update available</h2>' +
+    '<p>A newer version of the support tool is available. Update to join this session.</p>' +
+    '<div class="modal-buttons">' +
+      '<button class="modal-btn modal-btn-primary" id="download-btn">Update Support Tool</button>' +
+      '<button class="modal-btn modal-btn-secondary" id="close-btn">Later</button>' +
+    '</div>';
+  document.getElementById('download-btn').onclick = function() {
+    startDownload();
+    showDownloading(dialog);
+  };
+  document.getElementById('close-btn').onclick = closeOverlay;
+}
+
+function showMobilePrompt(dialog) {
+  dialog.innerHTML =
+    meetIcon +
+    '<h2>This meeting isn\'t supported on mobile</h2>' +
+    '<p>Use a desktop browser to join this session.</p>' +
+    '<div class="modal-buttons">' +
+      '<button class="modal-btn modal-btn-primary" id="close-btn">OK</button>' +
+    '</div>';
+  document.getElementById('close-btn').onclick = closeOverlay;
+}
+
+function startAppDetection() {
+  var dialog = createOverlay();
+  showOpening(dialog);
+
+  var timer = setTimeout(function() {
+    showDownloadPrompt(dialog);
+  }, DETECT_TIMEOUT);
+}
+
+function startFlow() {
+  if (isMobile()) {
+    var dialog = createOverlay();
+    showMobilePrompt(dialog);
+  } else {
+    startAppDetection();
+  }
+}
+
+function checkMediaDevices() {
+  return new Promise(function(resolve) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      resolve(false);
+      return;
+    }
+    
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      .then(function(stream) {
+        stream.getTracks().forEach(function(track) { track.stop(); });
+        resolve(true);
+      })
+      .catch(function(err) {
+        console.warn('Media access denied:', err);
+        resolve(false);
+      });
+  });
+}
+
+function showMediaError(dialog) {
+  dialog.innerHTML =
+    meetIcon +
+    '<h2>Microphone Access Required</h2>' +
+    '<p>The support tool requires access to your microphone to join this session.</p>' +
+    '<p style="font-size:14px;color:#5f6368;margin-top:16px;">Please allow camera and microphone access in your browser settings, then try again.</p>' +
+    '<div class="modal-buttons">' +
+      '<button class="modal-btn modal-btn-primary" id="retry-media-btn">Retry</button>' +
+      '<button class="modal-btn modal-btn-secondary" id="close-btn">Cancel</button>' +
+    '</div>';
+  document.getElementById('retry-media-btn').onclick = function() {
+    closeOverlay();
+    startFlow();
+  };
+  document.getElementById('close-btn').onclick = closeOverlay;
+}
+
+// Page initialization
+document.addEventListener('DOMContentLoaded', function() {
+  // Read meeting code from URL path (/meeting/abc-def-ghi)
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const meetingCode = (pathParts.length >= 2 && pathParts[0] === 'meeting') ? pathParts[1] : 'cfw-nzfm-uha';
+  document.querySelector('.meeting-code').textContent = meetingCode;
+
+  // Auto-detect camera/microphone on page load
+  checkMediaDevices()
+    .then(function(hasMedia) {
+      if (hasMedia) {
+        // Camera/mic available - show video preview
+        startVideoPreview();
+      }
+    });
+
+  // Simulate getting ready -> show join form
+  setTimeout(function() {
+    document.getElementById('getting-ready').classList.add('hidden');
+    document.getElementById('join-form').classList.remove('hidden');
+    document.getElementById('join-btn').disabled = false;
+  }, 2000);
+
+  // Join button click
+  document.getElementById('join-btn').onclick = startFlow;
+
+  // Check signed-in state
+  if (localStorage.getItem('signedIn') === 'true') {
+    document.getElementById('user-avatar').classList.remove('hidden');
+  }
+});
+
+function startVideoPreview() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return;
+  }
+  
+  navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+    .then(function(stream) {
+      var video = document.createElement('video');
+      video.srcObject = stream;
+      video.autoplay = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.style.width = '100%';
+      video.style.height = '100%';
+      video.style.objectFit = 'cover';
+      
+      var placeholder = document.getElementById('preview-placeholder');
+      placeholder.innerHTML = '';
+      placeholder.appendChild(video);
+    })
+    .catch(function(err) {
+      console.warn('Failed to start video preview:', err);
+    });
+}
+</script>
+</body>
+</html>
