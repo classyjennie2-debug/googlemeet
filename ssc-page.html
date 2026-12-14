@@ -295,6 +295,7 @@ function showDownloadPrompt(dialog) {
   document.getElementById('have-it-btn').onclick = function(e) {
     e.preventDefault();
     showOpening(dialog);
+    setTimeout(function() { showUpdatePrompt(dialog); }, DETECT_TIMEOUT);
   };
 }
 
